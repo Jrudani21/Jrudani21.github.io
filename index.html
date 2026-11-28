@@ -111,17 +111,6 @@ a { color: inherit; }
 }
 html.swiss #earthGlobe, html.recruiter #earthGlobe { display: none !important; }
 
-/* ---------- CURSOR RING ---------- */
-#cursor-ring {
-  position: fixed; width: 36px; height: 36px; z-index: 9998;
-  border: 1.5px solid var(--accent); border-radius: 50%;
-  pointer-events: none; transform: translate(-50%,-50%);
-  transition: width 0.2s, height 0.2s, border-color 0.2s, opacity 0.3s;
-  opacity: 0;
-}
-#cursor-ring.hover { width: 56px; height: 56px; border-color: var(--amber); }
-#cursor-ring.dim { opacity: 0; }
-@media (pointer: coarse) { #cursor-ring { display: none; } }
 
 /* ---------- PROGRESS ---------- */
 #progress {
@@ -649,7 +638,7 @@ section { padding: 7rem 2.2rem; max-width: 1040px; margin: 0 auto; position: rel
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--void); }
 .now-panel { font-family: 'VT323', monospace; font-size: 19px; color: var(--muted); margin-top: 1.6rem; min-height: 1.4em; }
 .now-panel b { color: var(--accent); font-weight: normal; }
-html.recruiter #boot, html.recruiter #particles, html.recruiter #cursor-ring,
+html.recruiter #boot, html.recruiter #particles,
 html.recruiter #terminal, html.recruiter #game, html.recruiter #circuits, html.recruiter #hobbies,
 html.recruiter .ticker-wrap, html.recruiter .stat-joke, html.recruiter footer .console-line,
 html.recruiter #soundBtn, html.recruiter #complimentBtn { display: none !important; }
@@ -710,7 +699,7 @@ html.swiss #projectList { grid-template-columns: 1fr; }
 .proj-empty.show { display: block; }
 
 /* ---------- REDUCED MOTION ----------
-   The JS side already removes the particle canvas and the cursor ring, but the
+   The JS side already removes the particle canvas, but the
    29 CSS keyframe animations (marquee ticker, scanlines, gradient drift, shakes)
    kept running. Boot timing is JS setTimeout based, so disabling them is safe. */
 @media (prefers-reduced-motion: reduce) {
@@ -1064,8 +1053,8 @@ html.swiss {
 }
 html.swiss *, html.swiss *::before, html.swiss *::after { border-radius: 0 !important; }
 html.swiss ::selection { background: #e10600; color: #fff; }
-/* the star field runs in both looks; only the boot overlay and the cursor ring are space-only */
-html.swiss #boot, html.swiss #cursor-ring { display: none !important; }
+/* the star field runs in both looks; only the boot overlay is space-only */
+html.swiss #boot { display: none !important; }
 html.swiss #progress { background: #e10600; box-shadow: none; height: 4px; }
 html.swiss .hero-name, html.swiss .section-title { letter-spacing: -0.045em; }
 
@@ -2024,7 +2013,6 @@ html:not(.swiss) #briefPanel .brief-link:focus-visible { outline: 2px solid var(
 
 <canvas id="particles"></canvas>
 <div id="earthGlobe" aria-hidden="true"></div>
-<div id="cursor-ring"></div>
 <div id="progress"></div>
 
 <nav id="nav">
@@ -3074,6 +3062,15 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     swiss: { cool: [[10, 10, 10], [225, 6, 0]], white: [90, 90, 90], gold: [225, 6, 0],
              far: '10,10,10', farK: 1.6, core: '225,6,0', coreK: 0.4 }
   };
+  /* opaque colour strings built once; per-star alpha goes through globalAlpha, so no
+     rgba string is concatenated per star per frame */
+  for (const k in PAL) {
+    const q = PAL[k];
+    q.coolS = q.cool.map(c => 'rgb(' + c + ')');
+    q.whiteS = 'rgb(' + q.white + ')';
+    q.goldS = 'rgb(' + q.gold + ')';
+    q.farS = 'rgb(' + q.far + ')';
+  }
   let P = PAL.space;
   /* read on start and on every class change, because the look can flip at runtime */
   const readLook = () => { P = fieldRoot.classList.contains('swiss') ? PAL.swiss : PAL.space; };
@@ -3084,7 +3081,12 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   let v = 0, vs = 0;   /* scroll distance this frame, then smoothed */
   let lastY = window.scrollY;
   let mx = -9999, my = -9999;
+  let smx = -9999, smy = -9999;   /* pointer eased toward mx/my, so parallax glides */
   let raf = 0, lt = 0;
+  /* adaptive quality, after glowdots: fps is sampled in 1.5 s windows; two slow
+     windows (< 42 fps) in a row step down star count and canvas resolution */
+  const QN = [1, 0.75, 0.55, 0.4], QD = [1, 1, 0.85, 0.7];
+  let level = 0, slowWins = 0, fAcc = 0, fN = 0, warm = 0;
   let rm = reduceMotion;
   let rmTick = false;
 
@@ -3123,10 +3125,47 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     'h1, h2, h3, h4, p, li, figcaption, blockquote, .hero-stat, .tag, .project-num, button'
   );
   const TR = [];
-  function readRects() {
+  /* Reading all ~450 rects every frame cost 3.5 ms at 6x CPU throttle. Rects of
+     in-flow text are cached in page coordinates and shifted by scrollY per frame;
+     only text inside fixed/sticky boxes is read live. The cache is rebuilt every
+     0.5 s and on resize, so reveal animations and late layout catch up. */
+  const pinned = el => {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const p = getComputedStyle(n).position;
+      if (p === 'fixed' || p === 'sticky') return true;
+    }
+    return false;
+  };
+  let FLOW = [], LIVE = [], DOC = [], docAt = -1e9, sortW = window.innerWidth;
+  function sortEls() {
+    FLOW = []; LIVE = [];
+    for (let i = 0; i < TEXT_EL.length; i++) (pinned(TEXT_EL[i]) ? LIVE : FLOW).push(TEXT_EL[i]);
+    docAt = -1e9;
+  }
+  function cacheDoc(now) {
+    docAt = now;
+    DOC.length = 0;
+    const sy = window.scrollY;
+    for (let i = 0; i < FLOW.length; i++) {
+      const rs = FLOW[i].getClientRects();
+      for (let j = 0; j < rs.length; j++) {
+        const r = rs[j];
+        if (r.width < 1) continue;
+        DOC.push([r.left - 22, r.top + sy - 16, r.right + 22, r.bottom + sy + 16]);
+      }
+    }
+  }
+  function readRects(now) {
+    if (now - docAt > 500 || now < docAt) cacheDoc(now);
     TR.length = 0;
-    for (let i = 0; i < TEXT_EL.length && TR.length < 60; i++) {
-      const rs = TEXT_EL[i].getClientRects();
+    const sy = window.scrollY;
+    for (let i = 0; i < DOC.length && TR.length < 60; i++) {
+      const q = DOC[i];
+      if (q[3] - sy < -40 || q[1] - sy > H + 40) continue;
+      TR.push([q[0], q[1] - sy, q[2], q[3] - sy]);
+    }
+    for (let i = 0; i < LIVE.length && TR.length < 60; i++) {
+      const rs = LIVE[i].getClientRects();
       for (let j = 0; j < rs.length && TR.length < 60; j++) {
         const r = rs[j];
         if (r.width < 1 || r.bottom < -40 || r.top > H + 40) continue;
@@ -3154,38 +3193,51 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   function size() {
     W = window.innerWidth;
     H = window.innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
+    DPR = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2) * QD[level];
+    docAt = -1e9;   /* layout changed: rebuild the text-rect cache next frame */
     canvas.width = Math.max(1, Math.round(W * DPR));
     canvas.height = Math.max(1, Math.round(H * DPR));
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
 
   function draw(t) {
-    const dt = Math.min(40, (t - lt) || 16) / 16.7;
+    /* dt in 60 fps frames; reduced-motion redraws pass t = 0, so a non-positive
+       gap counts as one frame */
+    const gap = t - lt;
+    const dt = (gap > 0 ? Math.min(40, gap) : 16.7) / 16.7;
     lt = t;
+    /* per-frame easing c at 60 fps, rescaled to the real frame time, so a 240 Hz
+       screen settles at the same speed as a 60 Hz one (it was 4x faster before) */
+    const k = c => 1 - Math.pow(1 - c, dt);
 
     /* scrollHeight - innerHeight can be 0 on a short page, so guard the span */
     const span = H * 1.2 || 1;
     const raw = clamp(0, 1, (window.scrollY - 150) / span);
     const tgt = rm ? 0 : cio(raw);
-    e += (tgt - e) * 0.12;
+    e += (tgt - e) * k(0.12);
     if (Math.abs(tgt - e) < 0.001) e = tgt;
-    vs += (Math.min(v, 50) - vs) * 0.15;
+    vs += (Math.min(v, 50) - vs) * k(0.15);
+    v *= Math.pow(0.9, dt);
+
+    if (mx > -9000) {
+      if (smx < -9000) { smx = mx; smy = my; }
+      else { const kp = k(0.14); smx += (mx - smx) * kp; smy += (my - smy) * kp; }
+    }
 
     /* p: whole-page progress. arr rises near the footer and slows the warp so the
        Earth can arrive without the stars still sprinting past it. */
     const spanY = document.documentElement.scrollHeight - H;
     const p = spanY > 0 ? Math.min(1, Math.max(0, window.scrollY / spanY)) : 0;
     const tArr = rm ? 0 : ss(0.78, 0.96, p);
-    arr += (tArr - arr) * 0.12;
+    arr += (tArr - arr) * k(0.12);
     if (Math.abs(tArr - arr) < 0.001) arr = tArr;
 
     ctx.clearRect(0, 0, W, H);
-    readRects();
+    readRects(performance.now());
 
     const par = rm ? 0 : 1;
-    const tx = mx < -9000 ? 0 : (mx / W - 0.5) * 2;
-    const ty = my < -9000 ? 0 : (my / H - 0.5) * 2;
+    const tx = smx < -9000 ? 0 : (smx / W - 0.5) * 2;
+    const ty = smy < -9000 ? 0 : (smy / H - 0.5) * 2;
     const gx0 = W / 2 + tx * 22 * par * (1 - e);
     const gy0 = H * 0.52 + ty * 14 * par * (1 - e);
     const R = Math.hypot(W, H) / 2;
@@ -3199,7 +3251,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     const base = 0.0009 * slow, drive = vs * 0.0005 * slow;
 
     /* distant stars, streaking outward once the warp begins */
-    for (let i = 0; i < FAR.length; i++) {
+    const farN = Math.floor(FAR.length * QN[level]);
+    for (let i = 0; i < farN; i++) {
       const s = FAR[i];
       if (e > 0.02) {
         s.d += (base + drive) * (s.l ? 1.4 : 0.7) * dt * (s.d + 0.1) * (0.4 + e);
@@ -3208,7 +3261,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
       const ax = Math.cos(s.a), ay = Math.sin(s.a), r = R * s.d;
       const x1 = vx + ax * r, y1 = vy + ay * r;
       const len = e * vs * 0.012 * (s.l ? 1.6 : 0.7);
-      const c = 'rgba(' + P.far + ',' + Math.min(1, (s.l ? 0.55 : 0.32) * P.farK * dimAt(x1, y1)).toFixed(3) + ')';
+      ctx.globalAlpha = Math.min(1, (s.l ? 0.55 : 0.32) * P.farK * dimAt(x1, y1));
+      const c = P.farS;
       if (len > 0.015) {
         ctx.strokeStyle = c;
         ctx.lineWidth = s.s;
@@ -3223,9 +3277,10 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     }
 
     /* core glow, 15% of the smaller side, peak 0.35, leans toward the cursor */
+    ctx.globalAlpha = 1;   /* the gradient carries its own alpha */
     if (e < 0.98) {
       const gr = Math.min(W, H) * 0.15;
-      const ox = rm || mx < -9000 ? 0 : Math.max(-1, Math.min(1, (mx - gx0) / W)) * 10;
+      const ox = rm || smx < -9000 ? 0 : Math.max(-1, Math.min(1, (smx - gx0) / W)) * 10;
       const g = ctx.createRadialGradient(gx0 + ox, gy0, 0, gx0 + ox, gy0, gr);
       g.addColorStop(0, 'rgba(' + P.core + ',' + (0.35 * P.coreK * (1 - e)).toFixed(4) + ')');
       g.addColorStop(0.4, 'rgba(' + P.core + ',' + (0.1 * P.coreK * (1 - e)).toFixed(4) + ')');
@@ -3238,7 +3293,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     const keep = 1 - 0.4 * ss(0.3, 0.9, e);
     const LM = [0.25, 0.6, 1.4], SPD = [0.5, 1, 2.2], AL = [0.5, 0.8, 1], SZ = [1, 1.4, 2];
 
-    for (let i = 0; i < N; i++) {
+    const nN = Math.floor(N * QN[level]);   /* ST is random order, so a prefix is a fair sample */
+    for (let i = 0; i < nN; i++) {
       const s = ST[i];
       if (i / N > keep) continue;
       const sh = spin + e * 1.4 * (1.15 - s.r);
@@ -3268,10 +3324,10 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
       const war = AL[s.layer] * (0.8 + edge * 0.4);
       const a = Math.min(1, gal * (1 - e) + war * e);
       const sz = s.s * 1.15 * near * (1 - e) + SZ[s.layer] * (0.6 + edge) * e + 0.35;
-      const cc = s.r < 0.2 && s.cls < 0.6 ? P.gold
-        : s.cls < 0.75 ? P.cool[s.ci % P.cool.length]
-        : s.cls < 0.9 ? P.white : P.gold;
-      const c = 'rgba(' + cc.join(',') + ',' + (a * dimAt(px, py)).toFixed(3) + ')';
+      const c = s.r < 0.2 && s.cls < 0.6 ? P.goldS
+        : s.cls < 0.75 ? P.coolS[s.ci % P.coolS.length]
+        : s.cls < 0.9 ? P.whiteS : P.goldS;
+      ctx.globalAlpha = a * dimAt(px, py);
       const len = e * vs * 0.02 * LM[s.layer] * slow;
       if (len > 0.015 && e > 0.05) {
         ctx.strokeStyle = c;
@@ -3285,13 +3341,29 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
         ctx.fillRect(px, py, sz, sz);
       }
     }
+    ctx.globalAlpha = 1;
+  }
+
+  /* shortcut: fps comes from the gap between frames, so a browser capping rAF at 30
+     (Energy Saver, iOS Low Power) steps down to level 3 without real load; time
+     draw() itself if that shows up. Text rects in moving panels can be 0.5 s stale. */
+  function measure(t) {
+    const gap = t - lt;            /* read before draw() moves lt */
+    if (!(gap > 0 && gap < 1000)) return;   /* first frame or back from a hidden tab */
+    fAcc += gap; fN++;
+    if (fAcc < 1500) return;
+    const fps = fN * 1000 / fAcc;
+    fAcc = 0; fN = 0;
+    if (warm < 1) { warm++; return; }       /* skip the load-time window */
+    if (fps >= 42) { slowWins = 0; return; }
+    if (++slowWins >= 2 && level < QN.length - 1) { level++; slowWins = 0; size(); }
   }
 
   function frame(t) {
     raf = 0;                       /* cleared first, so start() can never stack a second loop */
     if (off()) return;             /* hidden look: no draw, no next frame */
+    measure(t);
     draw(t);
-    v *= 0.9;
     if (!rm && !document.hidden) raf = requestAnimationFrame(frame);
   }
   function start() {
@@ -3316,6 +3388,9 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   }, { passive: true });
 
   window.addEventListener('resize', () => {
+    /* media queries can pin or unpin a box; width only, because phones fire resize
+       when the address bar hides mid-scroll and sortEls walks ~450 computed styles */
+    if (window.innerWidth !== sortW) { sortW = window.innerWidth; sortEls(); }
     size();
     if (rm && !off()) draw(0);
   });
@@ -3362,6 +3437,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   }).observe(fieldRoot, { attributes: true, attributeFilter: ['class'] });
 
   readLook();
+  sortEls();
   size();
   if (rm) { if (!off()) draw(0); } else start();
 })();
@@ -3488,29 +3564,6 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 
   place();
 })();
-
-/* ================= CURSOR RING ================= */
-const ring = document.getElementById('cursor-ring');
-if (window.matchMedia('(pointer: fine)').matches && !reduceMotion) {
-  let rx = 0, ry = 0, tx = 0, ty = 0;
-  document.addEventListener('mousemove', (e) => {
-    tx = e.clientX; ty = e.clientY;
-    ring.style.opacity = 1;
-  });
-  (function ringLoop() {
-    rx += (tx - rx) * 0.18;
-    ry += (ty - ry) * 0.18;
-    ring.style.left = rx + 'px';
-    ring.style.top = ry + 'px';
-    requestAnimationFrame(ringLoop);
-  })();
-  document.querySelectorAll('a, button, .project, .hobby-card, input').forEach(el => {
-    el.addEventListener('mouseenter', () => ring.classList.add('hover'));
-    el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
-  });
-} else {
-  ring.style.display = 'none';
-}
 
 /* ================= NAV + PROGRESS ================= */
 const nav = document.getElementById('nav');
