@@ -1996,6 +1996,35 @@ html:not(.swiss) #briefPanel .brief-link:focus-visible { outline: 2px solid var(
   html:not(.swiss) #briefPanel { animation: none !important; transition: none !important; }
 }
 </style>
+<style id="motion-pack">
+/* Motion pack: tilted project cards and a word-by-word About reveal.
+   Space look + motion allowed only; `rotate` is its own property so it never clobbers transform. */
+@media (min-width: 651px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.swiss) #projectList .project {
+    rotate: var(--tilt, 0deg);
+    transition: transform 180ms ease, rotate 420ms var(--ease-out), border-color 180ms ease, background-color 180ms ease;
+  }
+  html:not(.swiss) #projectList .project:nth-child(6n+1) { --tilt: -1.1deg; }
+  html:not(.swiss) #projectList .project:nth-child(6n+2) { --tilt: .8deg; }
+  html:not(.swiss) #projectList .project:nth-child(6n+3) { --tilt: -.5deg; }
+  html:not(.swiss) #projectList .project:nth-child(6n+4) { --tilt: 1deg; }
+  html:not(.swiss) #projectList .project:nth-child(6n+5) { --tilt: -.8deg; }
+  html:not(.swiss) #projectList .project:nth-child(6n+6) { --tilt: .6deg; }
+  html:not(.swiss) #projectList .project:hover,
+  html:not(.swiss) #projectList .project:focus-visible { rotate: 0deg; }
+}
+.about-text .wr { opacity: .18; transition: opacity 260ms var(--ease-out); }
+.about-text .wr.lit { opacity: 1; }
+.hero-name .ln > span { white-space: nowrap; }
+.hero-name .lt { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.swiss) .hero-name .lt { opacity: 0; transform: translateY(.6em); animation: lt-rise 700ms var(--ease-expo, cubic-bezier(.16,1,.3,1)) forwards; animation-delay: calc(150ms + var(--i) * 55ms); }
+  @keyframes lt-rise { to { opacity: 1; transform: none; } }
+}
+/* filter chips stay pinned under the nav while the grid scrolls */
+.proj-chips { position: sticky; top: var(--nav-h, 56px); z-index: 20; padding-top: .6rem; padding-bottom: .6rem; margin-top: .3rem; background: rgba(3,4,10,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.swiss .proj-chips { background: rgba(255,255,255,.94); }
+</style>
 </head>
 <body>
 <noscript><style>
@@ -2076,7 +2105,7 @@ html:not(.swiss) #briefPanel .brief-link:focus-visible { outline: 2px solid var(
       </g>
      </g>
      <g id="kenHead">
-      <g id="kenAnt"><line x1="116" y1="62" x2="116" y2="42" stroke="#222" stroke-width="4.5"/><circle id="kenDot" cx="116" cy="37" r="5.5" fill="#e10600"/><line x1="106" y1="61" x2="101" y2="34" stroke="#222" stroke-width="2.2"/></g>
+      <g id="kenAnt"><line x1="116" y1="62" x2="116" y2="42" stroke="#222" stroke-width="4.5" stroke-linecap="round"/><circle id="kenDot" cx="116" cy="37" r="5.5" fill="#e10600"/><line x1="106" y1="61" x2="101" y2="34" stroke="#222" stroke-width="2.2" stroke-linecap="round"/></g>
       <path class="ken-plate" d="M60 100 A40 40 0 0 1 140 100 Z" fill="#222"/>
       <g class="ken-shade" clip-path="url(#kenHeadClip)" pointer-events="none">
        <ellipse class="ken-gloss" cx="80" cy="76" rx="24" ry="10" transform="rotate(-26 80 76)" fill="url(#kenSheenVec)"/>
@@ -2088,8 +2117,9 @@ html:not(.swiss) #briefPanel .brief-link:focus-visible { outline: 2px solid var(
       <path d="M100 62 V69" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/>
       <circle cx="90" cy="84" r="17" fill="#c9cfe0"/><circle cx="90" cy="84" r="14" fill="#10131f"/>
       <circle cx="124" cy="86" r="9" fill="#c9cfe0"/><circle cx="124" cy="86" r="6.4" fill="#10131f"/>
-      <g class="ken-eye"><circle cx="90" cy="84" r="11" fill="#10131f"/><circle class="ken-pupil ken-ring" cx="90" cy="84" r="6.6"/><circle cx="93.4" cy="80.6" r="2.3" fill="#f4f6ff"/><rect class="ken-lid" x="73" y="67" width="34" height="34" fill="#222"/></g>
-      <g class="ken-eye"><circle cx="124" cy="86" r="5" fill="#10131f"/><circle class="ken-pupil ken-ring" cx="124" cy="86" r="3"/><rect class="ken-lid" x="115" y="77" width="18" height="18" fill="#222"/></g>
+      <clipPath id="kenClipL"><circle cx="90" cy="84" r="11"/></clipPath><clipPath id="kenClipR"><circle cx="124" cy="86" r="5"/></clipPath>
+      <g class="ken-eye" clip-path="url(#kenClipL)"><circle cx="90" cy="84" r="11" fill="#10131f"/><circle class="ken-pupil ken-ring" cx="90" cy="84" r="6.6"/><circle cx="93.4" cy="80.6" r="2.3" fill="#f4f6ff"/><rect class="ken-lid" x="78" y="72" width="24" height="24" fill="#222"/></g>
+      <g class="ken-eye" clip-path="url(#kenClipR)"><circle cx="124" cy="86" r="5" fill="#10131f"/><circle class="ken-pupil ken-ring" cx="124" cy="86" r="3"/><rect class="ken-lid" x="118" y="80" width="12" height="12" fill="#222"/></g>
       <g class="ken-happyeyes"><path d="M78 88 Q90 66 102 88" stroke="#f4f6ff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
       <rect class="ken-plate" x="54" y="100" width="92" height="4.5" rx="2.2" fill="#222"/><rect class="ken-plate" x="57" y="105.5" width="86" height="3" rx="1.5" fill="#222"/>
      </g>
@@ -3080,6 +3110,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   let arr = 0;         /* end-of-page arrival: 1 at the footer, slows the warp */
   let v = 0, vs = 0;   /* scroll distance this frame, then smoothed */
   let lastY = window.scrollY;
+  /* warp pulse: other scripts add a scroll-speed impulse (section changes). Ignored under reduced motion. */
+  window.__galaxyKick = function (n) { if (!rm) v = Math.min(50, v + n); };
   let mx = -9999, my = -9999;
   let smx = -9999, smy = -9999;   /* pointer eased toward mx/my, so parallax glides */
   let raf = 0, lt = 0;
@@ -4301,23 +4333,6 @@ function coffeeEgg() {
   }
 }
 
-// EGG 4: mouse trail - lightsaber sparks
-let lastSpark = 0;
-document.addEventListener('mousemove', (e) => {
-  const now = Date.now();
-  if (now - lastSpark < 140) return;
-  lastSpark = now;
-  const el = document.createElement('div');
-  el.className = 'confetti';
-  el.textContent = ['+','·','*'][Math.floor(Math.random()*3)];
-  el.style.left = (e.clientX + (Math.random()-0.5)*30) + 'px';
-  el.style.top = (e.clientY + (Math.random()-0.5)*30) + 'px';
-  el.style.fontSize = '0.8rem';
-  el.style.animationDuration = '0.6s';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 700);
-});
-
 // EGG 5: konami = empire mode + confetti + breathe (wired below)
 
 /* ================= CONSOLE SECRETS ================= */
@@ -5462,6 +5477,70 @@ document.querySelectorAll('.proj-fig[data-views]').forEach(fig => {
   } else {
     start();
   }
+})();
+</script>
+<script>
+/* About reveal: words light up as the paragraph crosses the viewport. No-op under reduced motion. */
+(function () {
+  var p = document.querySelector('#about .about-text.eli5-std');
+  if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var words = [];
+  (function wrap(n) {
+    Array.from(n.childNodes).forEach(function (c) {
+      if (c.nodeType === 3) {
+        var f = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(function (t) {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(t)); return; }
+          var w = document.createElement('span'); w.className = 'wr'; w.textContent = t;
+          words.push(w); f.appendChild(w);
+        });
+        c.replaceWith(f);
+      } else if (c.nodeType === 1) wrap(c);
+    });
+  })(p);
+  function tick() {
+    var r = p.getBoundingClientRect(), h = innerHeight;
+    var prog = Math.min(1, Math.max(0, (h * 0.85 - r.top) / (h * 0.5 + r.height)));
+    var n = Math.round(prog * words.length);
+    words.forEach(function (w, i) { w.classList.toggle('lit', i < n); });
+  }
+  addEventListener('scroll', tick, { passive: true });
+  addEventListener('resize', tick);
+  tick();
+})();
+</script>
+<script>
+/* Hero name: letters rise one by one (space look; Swiss keeps its line rise). */
+(function () {
+  var h = document.querySelector('.hero-name');
+  if (!h || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  h.setAttribute('aria-label', Array.from(h.querySelectorAll('.ln')).map(function (l) { return l.textContent.trim(); }).join(' '));
+  var i = 0;
+  h.querySelectorAll('.ln > span').forEach(function (el) {
+    var t = el.textContent; el.textContent = '';
+    Array.from(t).forEach(function (ch) {
+      var s = document.createElement('span');
+      s.className = 'lt'; s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--i', i++);
+      s.textContent = ch; el.appendChild(s);
+    });
+  });
+})();
+/* Keep the sticky chips just under the nav, whatever height the nav has right now. */
+(function () {
+  var nav = document.getElementById('nav');
+  if (!nav || !('ResizeObserver' in window)) return;
+  new ResizeObserver(function () { document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px'); }).observe(nav);
+})();
+/* Warp pulse: a short star streak each time a new section reaches mid-screen. */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  var first = true;
+  var io = new IntersectionObserver(function (es) {
+    if (first) { first = false; return; }
+    es.forEach(function (e) { if (e.isIntersecting && window.__galaxyKick) window.__galaxyKick(22); });
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  document.querySelectorAll('main > section, body > section, section[id]').forEach(function (s) { io.observe(s); });
 })();
 </script>
 </body>
