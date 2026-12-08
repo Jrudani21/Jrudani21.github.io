@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Janak Rudani. All rights reserved. -->
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Janak Rudani">
@@ -32,25 +32,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --void: #ffffff; --panel: #f4f4f2; --surface: #f4f4f2;
-  --text: #0a0a0a; --dim: #333333; --muted: #6a6a6a;
-  --accent: #e10600; --accent-dim: #fde7e5;
-  --violet: #0a0a0a; --amber: #e10600; --green: #0a0a0a;
-  --border: #d4d4d0; --glow: none;
+  --void: var(--c-bg); --panel: var(--c-tint); --surface: var(--c-tint);
+  --text: var(--c-ink); --dim: var(--c-dim); --muted: var(--c-grey);
+  --accent: var(--c-red); --accent-dim: var(--c-pink);
+  --violet: var(--c-ink); --amber: var(--c-red); --green: var(--c-ink);
+  --border: var(--c-line); --glow: none;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { font-size: 112.5%; }
-body { background: #fff; color: #0a0a0a; font-family: 'Space Grotesk', system-ui, sans-serif; line-height: 1.6; overflow-x: hidden; }
+body { background: var(--c-bg); color: var(--c-ink); font-family: 'Space Grotesk', system-ui, sans-serif; line-height: 1.6; overflow-x: hidden; }
 .wrap { max-width: 880px; margin: 0 auto; padding: 3.5rem 1.4rem 5rem; }
-a { color: #0a0a0a; text-decoration: underline; text-decoration-color: #e10600; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-a:hover { color: #e10600; }
-.back { font-size: 17px; color: #6a6a6a; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
-.back:hover { color: #e10600; }
+a { color: var(--c-ink); text-decoration: underline; text-decoration-color: var(--c-red); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--c-red); }
+.back { font-size: 17px; color: var(--c-grey); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+.back:hover { color: var(--c-red); }
 .eyebrow { font-size: 17px; color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase; margin: 2.2rem 0 0.7rem; }
 h1 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: clamp(1.7rem, 4.4vw, 2.85rem); line-height: 1.12; letter-spacing: -0.01em; }
 .dek { color: var(--dim); font-size: 1.06rem; margin-top: 1.1rem; max-width: 720px; }
 .dek b { color: var(--accent); }
-h2 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 1.25rem; margin: 3.2rem 0 0.4rem; padding-top: 1.2rem; border-top: 2px solid #0a0a0a; }
+h2 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 1.25rem; margin: 3.2rem 0 0.4rem; padding-top: 1.2rem; border-top: 2px solid var(--c-ink); }
 h2::before { content: attr(data-n) ' // '; color: var(--muted); font-family: 'Space Grotesk', system-ui, sans-serif; }
 h3 { font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 1.6rem 0 0.2rem; }
 .meta { font-size: 16px; color: var(--muted); letter-spacing: 0.04em; margin: 0 0 0.9rem; }
@@ -61,12 +61,12 @@ ul { margin: 0.6rem 0 0.8rem 1.3rem; color: var(--dim); }
 li { margin: 0.4rem 0; }
 table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.92rem; }
 th, td { text-align: left; padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border); color: var(--dim); vertical-align: top; }
-th { font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #6a6a6a; font-weight: 400; }
+th { font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-grey); font-weight: 400; }
 td:first-child { color: var(--text); white-space: nowrap; width: 9rem; }
-.callout { border-left: 3px solid #e10600; background: #f4f4f2; padding: 0.9rem 1.2rem; margin: 1.4rem 0; font-size: 0.95rem; color: var(--dim); }
+.callout { border-left: 3px solid var(--c-red); background: var(--c-tint); padding: 0.9rem 1.2rem; margin: 1.4rem 0; font-size: 0.95rem; color: var(--dim); }
 .callout b { color: var(--accent); }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.2rem 0 0; }
-.tag { font-size: 16px; padding: 3px 10px; border: 1px solid #0a0a0a; background: #fff; color: #0a0a0a; }
+.tag { font-size: 16px; padding: 3px 10px; border: 1px solid var(--c-ink); background: var(--c-bg); color: var(--c-ink); }
 .tag.hl { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
 .links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin: 1.4rem 0 0; font-size: 18px; }
 .foot { margin-top: 3.4rem; padding-top: 1.6rem; border-top: 1px solid var(--border); font-size: 17px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: space-between; }
@@ -80,29 +80,31 @@ td:first-child { color: var(--text); white-space: nowrap; width: 9rem; }
 /* tables: wrap inside the box, and scroll inside it rather than widening the page (body clips overflow) */
 .table-scroll { overflow-x: auto; max-width: 100%; margin: 1.2rem 0; }
 .table-scroll > table { margin: 0; }
-.table-scroll:focus-visible { outline: 2px solid #e10600; outline-offset: 2px; }
+.table-scroll:focus-visible { outline: 2px solid var(--c-red); outline-offset: 2px; }
 @media (max-width: 760px) { td:first-child { white-space: normal; } }
 @media (max-width: 560px) { th { letter-spacing: 0.02em; } }
 
 /* focus rings: designed, not the browser default (was a 1px UA outline) */
-:focus-visible { outline: 2px solid #e10600; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--c-red); outline-offset: 3px; }
 
 /* touch target: standalone back link, 44px tall (was 22px) */
 .back { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* plain-English summary: the tinted-band treatment, 2px rule, one red label */
-.plain { background: #f4f4f2; border-top: 2px solid #0a0a0a; padding: 1rem 1.1rem;
-  margin: 1.3rem 0 1.8rem; font-size: 1.15rem; line-height: 1.45; max-width: 62ch; color: #0a0a0a; }
+.plain { background: var(--c-tint); border-top: 2px solid var(--c-ink); padding: 1rem 1.1rem;
+  margin: 1.3rem 0 1.8rem; font-size: 1.15rem; line-height: 1.45; max-width: 62ch; color: var(--c-ink); }
 .plain-label { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
-  color: #e10600; font-weight: 600; margin-bottom: .3rem; }
+  color: var(--c-red); font-weight: 600; margin-bottom: .3rem; }
 @media (prefers-reduced-motion: reduce) { .plain { transition: none; } }
 
 /* link rows: a quiet rule that turns red on hover or keyboard focus */
 .links a { text-decoration: underline; text-decoration-thickness: 2px;
-  text-decoration-color: #d4d4d0; text-underline-offset: 3px;
+  text-decoration-color: var(--c-line); text-underline-offset: 3px;
   transition: color 150ms ease, text-decoration-color 150ms ease; }
-.links a:hover, .links a:focus-visible { color: #e10600; text-decoration-color: #e10600; }
+.links a:hover, .links a:focus-visible { color: var(--c-red); text-decoration-color: var(--c-red); }
 </style>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/theme.js"></script>
 </head>
 <body>
 <main class="wrap">

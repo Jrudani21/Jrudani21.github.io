@@ -80,3 +80,8 @@ Most common radii: `10px`, `16px`, `50%` (circles).
 - Chrome and reveals animate `transform` and `opacity` only (scroll progress, nav underline and skill meters use `scaleX`).
 - Scroll reveals translate 8px; list stagger is 30ms per item, 6 items max.
 - Documented exceptions: the hero name/intro entrance (longer, once per load) and the meme and game widgets (looping emoji, shakes, confetti, rainbow text). All of it stops under `prefers-reduced-motion: reduce`.
+
+## Sub-page themes
+
+Sub-pages take their colours from `assets/theme.css` (`--c-*` variables). `assets/theme.js` applies the dark
+values unless the visitor chose the `swiss` theme on the home page. A new page needs both files and must use the variables.

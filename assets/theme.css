@@ -1,0 +1,16 @@
+/* Colours for the sub-pages. Light values first; dark ones mirror the home page's space theme. */
+:root {
+  --c-bg: #ffffff; --c-tint: #f4f4f2; --c-tint2: #ebebe8; --c-line: #d4d4d0;
+  --c-ink: #0a0a0a; --c-dim: #333333; --c-grey: #6a6a6a; --c-red: #e10600; --c-pink: #fde7e5;
+}
+@media screen {
+  html.space {
+    color-scheme: dark;
+    --c-bg: #03040a; --c-tint: #0b0e1c; --c-tint2: #171b2e; --c-line: #2a2f45;
+    --c-ink: #f3f1ea; --c-dim: #c4c7d6; --c-grey: #9498b0; --c-red: #8fb4ff; --c-pink: rgba(143,180,255,0.12);
+  }
+  /* chart colours set by script as SVG attributes */
+  html.space [stroke="#0a0a0a"] { stroke: var(--c-ink); }
+  html.space [fill="#0a0a0a"] { fill: var(--c-ink); }
+  html.space [stroke="#e10600"] { stroke: var(--c-red); }
+}
