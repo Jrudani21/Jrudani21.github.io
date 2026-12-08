@@ -322,6 +322,19 @@ figure { background: #f4f4f2; border: 0; border-top: 2px solid #0a0a0a; }
     list labels, with heavy class imbalance. CMS's own Fraud Prevention System savings were disputed, with CMS
     reporting 5 to 1 and OIG's adjusted figure $1.34 per dollar, so outcomes need tracking whatever the model.</p>
 
+  <h2>Then I tried real data</h2>
+  <p>The public CMS files have no claim IDs or dates, so the overlap rule cannot run on them. I ranked real providers
+    other ways and counted how many were later excluded for fraud by the Office of Inspector General. On 2022, with
+    prescribing data added (1,707,674 providers, 310 later excluded):</p>
+  <div class="table-scroll" role="region" tabindex="0" aria-label="Table, scrolls sideways if it does not fit"><table>
+    <tr><th>Ranked by</th><th>Found in top 100</th><th>Top 500</th><th>Top 1,000</th></tr>
+    <tr><td>Billing spend</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>Billing plus drug spend</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>XGBoost with prescribing features</td><td>1</td><td>1</td><td>1</td></tr>
+  </table></div>
+  <div class="callout"><b>Result:</b> weak leads, not fraud detection. The model's overall score was above spend, but the
+    gain rests on very few cases.</div>
+
   <h2>How I would catch more</h2>
   <ul>
     <li><b>Foreign-to-foreign pairs and a travel-time check</b>, not just US against foreign.</li>

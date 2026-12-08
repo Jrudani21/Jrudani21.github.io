@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Janak Rudani">
 <title>Janak Rudani - Statistics, Data Science &amp; Automation</title>
-<meta name="description" content="Janak Rudani - data analyst with three years of healthcare claims experience and a BSc in Statistics and Mathematics (University of Manitoba). 15 projects in R, Python, SQL and JavaScript: churn and count-regression modelling, SARIMA forecasting, fraud detection, local LLM/RAG tooling and $0-budget automation fleets.">
+<meta name="description" content="Janak Rudani - data analyst with three years of healthcare claims experience and a BSc in Statistics and Mathematics (University of Manitoba). 16 projects in R, Python, SQL and JavaScript: churn and count-regression modelling, SARIMA forecasting, fraud detection, local LLM/RAG tooling and $0-budget automation fleets.">
 <link rel="canonical" href="https://jrudani21.github.io/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050508">
@@ -15,14 +15,14 @@
 <meta property="og:site_name" content="Janak Rudani">
 <meta property="og:url" content="https://jrudani21.github.io/">
 <meta property="og:title" content="Janak Rudani - Statistics, Data Science &amp; Automation">
-<meta property="og:description" content="BSc Statistics and Mathematics graduate, University of Manitoba. 15 projects in R, Python, SQL and JavaScript, plus a 34-bot agent fleet running on one PC for $0.004.">
+<meta property="og:description" content="BSc Statistics and Mathematics graduate, University of Manitoba. 16 projects in R, Python, SQL and JavaScript, plus a 34-bot agent fleet running on one PC for $0.004.">
 <meta property="og:image" content="https://jrudani21.github.io/assets/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Janak Rudani - statistics, data science and automation">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Janak Rudani - Statistics, Data Science &amp; Automation">
-<meta name="twitter:description" content="BSc Statistics and Mathematics graduate, University of Manitoba. 15 projects in R, Python, SQL and JavaScript, plus a 34-bot agent fleet running on one PC for $0.004.">
+<meta name="twitter:description" content="BSc Statistics and Mathematics graduate, University of Manitoba. 16 projects in R, Python, SQL and JavaScript, plus a 34-bot agent fleet running on one PC for $0.004.">
 <meta name="twitter:image" content="https://jrudani21.github.io/assets/og-card.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Janak Rudani","url":"https://jrudani21.github.io/","jobTitle":"Data analyst","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Manitoba"},"knowsAbout":["Statistics","R","Python","SQL","Regression modelling","Time series forecasting","LLM automation"],"sameAs":["https://github.com/Jrudani21","https://www.linkedin.com/in/janakrudani21"]}
@@ -2172,7 +2172,7 @@ html.swiss .proj-chips { background: rgba(255,255,255,.94); }
   </div>
   <p class="now-panel" id="nowPanel" aria-live="polite"></p>
     <div class="hero-stats">
-    <div class="hero-stat"><b><span class="countup" data-target="14">0</span></b> projects shipped</div>
+    <div class="hero-stat"><b><span class="countup" data-target="15">0</span></b> projects shipped</div>
     <div class="hero-stat"><b><span class="countup" data-target="0.84" data-decimal="2">0</span></b> best AUC</div>
     <div class="hero-stat"><b>3</b> years healthcare claims work</div>
   </div>
@@ -2310,7 +2310,7 @@ html.swiss .proj-chips { background: rgba(255,255,255,.94); }
     <input id="projSearch" class="proj-search" type="search" autocomplete="off"
            placeholder="r · sql · sarima · llm · dashboard · fraud …"
            aria-label="Filter projects by keyword">
-    <span class="proj-count" id="projCount" role="status" aria-live="polite">15 projects</span>
+    <span class="proj-count" id="projCount" role="status" aria-live="polite">16 projects</span>
     <button type="button" class="proj-clear" id="projClear" hidden>clear</button>
     <button type="button" class="proj-clear eli5-toggle" id="eli5Btn" aria-pressed="false" aria-label="plain English: projects">plain English</button>
   </div>
@@ -2406,7 +2406,7 @@ html.swiss .proj-chips { background: rgba(255,255,255,.94); }
       <div>
         <p class="project-num">07</p>
         <h3>Medicare Fraud Detection - SQL + Dashboard</h3>
-        <p class="desc">Phantom billing can show providers claiming from US and foreign addresses at the same time, a documented CMS OIG scheme. I wrote six SQL queries using CTEs over 9,976 synthetic claims as the shipped database has them (9,936 after the rebuild), scored against planted labels, with a rule-free peer-outlier screen and a re-run that found a date bug. The re-run flagged 18 as shipped and 200 on the rebuilt data.</p>
+        <p class="desc">Phantom billing can show providers claiming from US and foreign addresses at the same time. This is an illustrative pattern. I wrote six SQL queries using CTEs over 9,976 synthetic claims as the shipped database has them (9,936 after the rebuild), scored against planted labels, with a rule-free peer-outlier screen and a re-run that found a date bug. The re-run flagged 18 as shipped and 200 on the rebuilt data. On real public data, later tests found only weak leads.</p>
         <p class="eli5">Looking for fake medical billing: providers claiming to work in two countries at the same time.</p>
         <div class="tags"><span class="tag hl">SQL</span><span class="tag">Streamlit</span><span class="tag">CTEs</span><span class="tag">Outlier detection</span><span class="tag">Fraud</span></div>
       </div>
@@ -2491,6 +2491,17 @@ html.swiss .proj-chips { background: rgba(255,255,255,.94); }
         <div class="tags"><span class="tag hl">Guardrails</span><span class="tag">RAG</span><span class="tag">Cloudflare Workers</span><span class="tag">Red-team tests</span><span class="tag">Free tier</span></div>
       </div>
       <div class="project-side"><div class="project-score">43/43</div><div class="project-link">case study &rarr;</div></div>
+    </a>
+
+    <a href="case-study-claim-triage.html" class="project" data-cat="apps">
+      <div>
+        <p class="project-num">15</p>
+        <h3>Claim Triage: which insurance claims to review first</h3>
+        <p class="desc">A reviewer cannot read every claim closely. I built a local Python tool that ranks claims with eight checks, such as reused invoices and shared bank accounts, and gives a plain reason for each flag. It flags 9 of 14 made-up sample claims and has not run on real claims.</p>
+        <p class="eli5">A checklist that reads every insurance claim and puts the odd ones on top, saying why.</p>
+        <div class="tags"><span class="tag hl">Python</span><span class="tag">Fraud triage</span><span class="tag">Insurance</span><span class="tag">Testing</span></div>
+      </div>
+      <div class="project-side"><div class="project-score">8 checks</div><div class="project-link">case study &rarr;</div></div>
     </a>
 
   </div>
@@ -2783,7 +2794,7 @@ html.swiss .proj-chips { background: rgba(255,255,255,.94); }
   <div class="git-log fade-in">
     <div class="tag-line"># my life, but make it version control (imperial edition)</div>
     <div class="commit"><span class="hash">a3f9c2d</span><span class="branch">(HEAD →</span><b style="color:var(--text)"> future</b><span class="branch">)</span><span class="msg"><b>feat:</b> graduate, statistically speaking (the force is strong)</span></div>
-    <div class="commit"><span class="hash">8d1b4e2</span><span class="msg"><b>feat:</b> build 15 projects, 253 tests, 0 sanity, 1 lightsaber</span></div>
+    <div class="commit"><span class="hash">8d1b4e2</span><span class="msg"><b>feat:</b> build 16 projects, 253 tests, 0 sanity, 1 lightsaber</span></div>
     <div class="commit"><span class="hash">5c9f0a1</span><span class="msg"><b>fix:</b> learn what a p-value actually means (breaking change, dark side approved)</span></div>
     <div class="commit"><span class="hash">b2e7d3f</span><span class="msg"><b>chore:</b> question everything, including this portfolio</span></div>
     <div class="commit"><span class="hash">e5d3c1b</span><span class="msg"><b>init:</b> first commit (mum was proud)</span></div>
@@ -3941,7 +3952,7 @@ function handleCommand(raw) {
     return;
   }
   if (cmd === 'projects') {
-    termOut('15 projects. 253 tests. 1 questionable sleep schedule.', 'ok');
+    termOut('16 projects. 253 tests. 1 questionable sleep schedule.', 'ok');
     termOut('delivery-gate · ken · sure · escalation · fraud-graph · llm-finetune · medicare-fraud · bike-share · air-passengers · telco-churn · penguins · local-ai-assistant · covid-dash', 'warn');
     termOut('full list: scroll up. i built the whole page for you.', '');
     return;
@@ -4042,7 +4053,7 @@ function handleCommand(raw) {
   blip(180, 0.15, 'sawtooth', 0.03);
 }
 banner.forEach(l => termWrite('<span class="violet">' + l + '</span>'));
-termWrite('<span class="ok">15 projects</span> · <span class="ok">253 tests</span> · <span class="warn">0 patience for bad data</span>');
+termWrite('<span class="ok">16 projects</span> · <span class="ok">253 tests</span> · <span class="warn">0 patience for bad data</span>');
 termInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     const val = termInput.value;

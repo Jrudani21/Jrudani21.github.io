@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Janak Rudani. All rights reserved. -->
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Janak Rudani">
+<title>Case study: Which insurance claims should a person look at first? - Janak Rudani</title>
+<meta name="description" content="A small local tool that ranks insurance claims for review and gives a plain reason for every flag. Tested on made-up claims only.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Which insurance claims should a person look at first?">
+<meta property="og:description" content="A small local tool that ranks insurance claims for review and gives a plain reason for every flag. Tested on made-up claims only.">
+<meta property="og:url" content="https://jrudani21.github.io/case-study-claim-triage.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Which insurance claims should a person look at first?">
+<meta name="twitter:description" content="A small local tool that ranks insurance claims for review and gives a plain reason for every flag. Tested on made-up claims only.">
+<meta name="twitter:image" content="https://jrudani21.github.io/assets/og-card.png">
+<link rel="canonical" href="https://jrudani21.github.io/case-study-claim-triage.html">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:site_name" content="Janak Rudani">
+<meta property="og:image" content="https://jrudani21.github.io/assets/og-card.png">
+<meta property="og:image:alt" content="Janak Rudani - statistics, data science and automation">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Which insurance claims should a person look at first?","description":"A small local tool that ranks insurance claims for review and gives a plain reason for every flag. Tested on made-up claims only.","url":"https://jrudani21.github.io/case-study-claim-triage.html","image":"https://jrudani21.github.io/assets/og-card.png","author":{"@type":"Person","name":"Janak Rudani","url":"https://jrudani21.github.io/","sameAs":["https://github.com/Jrudani21","https://www.linkedin.com/in/janakrudani21"]}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #ffffff; --panel: #f4f4f2; --surface: #f4f4f2;
+  --text: #0a0a0a; --dim: #333333; --muted: #6a6a6a;
+  --accent: #e10600; --accent-dim: #fde7e5;
+  --violet: #0a0a0a; --amber: #e10600; --green: #0a0a0a;
+  --border: #d4d4d0; --glow: none;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--void); color: var(--text); font-family: 'Space Grotesk', system-ui, sans-serif; line-height: 1.6; overflow-x: hidden; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 3.5rem 1.4rem 5rem; }
+a { color: var(--violet); text-decoration: none; }
+a:hover { color: var(--accent); }
+.back { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 17px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+.back:hover { color: var(--accent); }
+.eyebrow { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 17px; color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase; margin: 2.2rem 0 0.7rem; }
+h1 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: clamp(1.7rem, 4.4vw, 2.85rem); line-height: 1.12; letter-spacing: -0.01em; }
+.dek { color: var(--dim); font-size: 1.06rem; margin-top: 1.1rem; max-width: 720px; }
+.dek b { color: var(--amber); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 2.4rem 0 0.4rem; }
+@media (max-width: 660px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--panel); padding: 1.2rem 1.3rem; }
+.stat b { display: block; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 1.9rem; color: var(--accent); line-height: 1.1; }
+.stat span { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.03em; }
+h2 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 1.25rem; margin: 3rem 0 0.9rem; }
+h2::before { content: '// '; color: var(--muted); font-family: 'Space Grotesk', system-ui, sans-serif; }
+p { color: var(--dim); margin: 0.75rem 0; }
+p b, li b, td b { color: var(--text); }
+code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 17px; color: var(--violet); background: rgba(255,255,255,0.05); padding: 1px 6px; border-radius: 6px; }
+pre { background: var(--panel); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 12px; padding: 1.1rem 1.2rem; overflow-x: auto; margin: 1.2rem 0; font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 17px; line-height: 1.65; color: var(--dim); }
+pre .ok { color: var(--green); } pre .hl { color: var(--amber); } pre .c { color: var(--muted); } pre .bad { color: var(--accent); }
+table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.92rem; }
+th, td { text-align: left; padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border); color: var(--dim); vertical-align: top; }
+th { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+td:first-child { color: var(--text); white-space: nowrap; }
+ol, ul { margin: 0.8rem 0 0.8rem 1.3rem; color: var(--dim); }
+li { margin: 0.4rem 0; }
+.callout { border-left: 2px solid var(--amber); background: rgba(245,197,24,0.05); padding: 0.9rem 1.2rem; border-radius: 0 12px 12px 0; margin: 1.4rem 0; font-size: 0.95rem; color: var(--dim); }
+.callout b { color: var(--amber); }
+figure { margin: 1.6rem 0; border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1rem; background: var(--panel); }
+figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+figcaption { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; color: var(--muted); text-align: center; margin-top: 0.8rem; letter-spacing: 0.05em; }
+svg { display: block; width: 100%; height: auto; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.6rem 0 0; }
+.tag { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 20px; color: var(--dim); }
+.tag.hl { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin: 1.4rem 0 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; }
+.foot { margin-top: 3.4rem; padding-top: 1.6rem; border-top: 1px solid var(--border); font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 17px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: space-between; }
+@media (max-width: 560px) { .wrap { padding-top: 2.4rem; } table { font-size: 0.85rem; } th, td { padding: 0.5rem 0.4rem; } td:first-child { white-space: normal; } }
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.25s ease both vt-out; }
+::view-transition-new(root) { animation: 0.4s cubic-bezier(0.22,1,0.36,1) both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+b, strong { font-weight: 600; }
+html { font-size: 112.5%; }
+/* swiss theme: matches the home page */
+body { background: #fff; color: #0a0a0a; }
+a { color: #0a0a0a; text-decoration: underline; text-decoration-color: #e10600; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: #e10600; }
+.back { color: #6a6a6a; text-decoration: none; }
+.back:hover { color: #e10600; }
+.stats { background: #d4d4d0; border: 0; border-top: 2px solid #0a0a0a; border-radius: 0; }
+.stat { background: #f4f4f2; }
+.stat b { color: #e10600; }
+.card, .callout, pre, figure, figure img, .tag, code, .links, .gate-panel, .gate-verdict, .gate-chip, .gate-run { border-radius: 0; }
+.card { background: #f4f4f2; border: 0; border-top: 2px solid #0a0a0a; }
+.callout { background: #f4f4f2; border: 0; border-left: 3px solid #e10600; }
+pre { background: #f4f4f2; color: #0a0a0a; border: 0; border-top: 2px solid #0a0a0a; }
+pre .ok { color: #0a0a0a; font-weight: 600; }
+pre .bad { color: #e10600; font-weight: 600; }
+pre .warn { color: #6a6a6a; font-weight: 600; }
+pre .c { color: #6a6a6a; }
+code { background: #ebebe8; color: #0a0a0a; }
+pre code { background: none; }
+th { color: #6a6a6a; }
+.tag { background: #fff; border: 1px solid #0a0a0a; color: #0a0a0a; }
+.gate-panel, .gate-verdict { background: #f4f4f2; border-top: 2px solid #0a0a0a; }
+.gate-chip { background: #fff; border-color: #0a0a0a; color: #0a0a0a; }
+.gate-chip:hover { border-color: #e10600; color: #e10600; }
+.gate-chip.on { background: #e10600; border-color: #e10600; color: #fff; }
+.gate-claim { color: #0a0a0a; }
+.gate-item.warn .gate-badge, .gate-item.warn .gate-code { color: #0a0a0a; }
+.gate-verdict.pass b { color: #0a0a0a; }
+figure { background: #f4f4f2; border: 0; border-top: 2px solid #0a0a0a; }
+/* end swiss theme */
+/* medicare cutoff */
+.md { margin: 1.2rem 0 0.4rem; }
+.md-ctl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; margin-bottom: 1rem; }
+.md-modes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.md-chip { font: inherit; font-weight: 500; min-height: 44px; padding: 0.4rem 1rem; background: #fff; color: #0a0a0a; border: 1px solid #0a0a0a; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.md-chip:hover { border-color: #e10600; color: #e10600; }
+.md-chip.on { background: #e10600; border-color: #e10600; color: #fff; }
+.md-slider { display: flex; align-items: center; gap: 0.8rem; flex: 1 1 18rem; min-height: 44px; }
+.md-slider label { font-weight: 600; white-space: nowrap; }
+.md-slider input[type=range] { flex: 1; min-height: 44px; accent-color: #e10600; }
+.md-slider output { font-weight: 600; color: #e10600; min-width: 2ch; }
+.md-out { font-weight: 600; margin: 0.4rem 0 1rem; max-width: 70ch; }
+.md-list { list-style: none; display: grid; gap: 0.9rem; background: #f4f4f2; border-top: 2px solid #0a0a0a; padding: 1.1rem 1.3rem; }
+.md-head { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: baseline; }
+.md-npi { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+.md-spec { color: var(--muted); flex: 1; }
+.md-track { height: 14px; background: #ebebe8; margin-top: 0.3rem; }
+.md-bar { height: 100%; background: #6a6a6a; transform-origin: left center; transition: background-color 150ms ease; }
+.md-row { opacity: 0.55; transition: opacity 150ms ease; }
+.md-row.hit { opacity: 1; }
+.md-row.hit .md-bar { background: #e10600; }
+.md-meta { color: var(--dim); font-size: 0.9rem; margin-top: 0.25rem; }
+@media (prefers-reduced-motion: reduce) { .md-chip, .md-bar, .md-row { transition: none; } }
+/* end medicare cutoff */
+/* tables: wrap inside the box, and scroll inside it rather than widening the page (body clips overflow) */
+.table-scroll { overflow-x: auto; max-width: 100%; margin: 1.2rem 0; }
+.table-scroll > table { margin: 0; }
+.table-scroll:focus-visible { outline: 2px solid #e10600; outline-offset: 2px; }
+@media (max-width: 760px) { td:first-child { white-space: normal; } }
+@media (max-width: 560px) { th { letter-spacing: 0.02em; } }
+/* slider fits the screen: label may wrap, track may shrink, so the row never exceeds the page */
+.md-slider { flex: 1 1 min(18rem, 100%); min-width: 0; flex-wrap: wrap; }
+.md-slider label { white-space: normal; }
+.md-slider input[type=range] { min-width: 0; flex: 1 1 9rem; }
+
+/* focus rings: designed, not the browser default (was a 1px UA outline) */
+:focus-visible { outline: 2px solid #e10600; outline-offset: 3px; }
+
+/* touch target: standalone back link, 44px tall (was 22px) */
+.back { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* view switches: one segmented control, not a row of loose chips.
+   These groups redraw one panel, so they keep role="group" + aria-pressed;
+   aria-selected would claim a tab panel that does not exist. */
+.md-modes { display: inline-flex; flex-wrap: nowrap; gap: 0; border: 2px solid #0a0a0a; background: #fff; max-width: 100%; overflow-x: auto; }
+.md-modes > button { border: 0; border-right: 1px solid #0a0a0a; border-radius: 0; min-height: 44px; white-space: nowrap; padding: 0.4rem 1rem; }
+.md-modes > button:last-child { border-right: 0; }
+.md-modes > button:hover { background: #f4f4f2; color: #0a0a0a; border-color: #0a0a0a; }
+.md-modes > button.on { background: #0a0a0a; border-color: #0a0a0a; color: #fff; }
+.md-modes > button.on:hover { background: #0a0a0a; color: #fff; }
+
+/* plain-English summary: the tinted-band treatment, 2px rule, one red label */
+.plain { background: #f4f4f2; border-top: 2px solid #0a0a0a; padding: 1rem 1.1rem;
+  margin: 1.3rem 0 1.8rem; font-size: 1.15rem; line-height: 1.45; max-width: 62ch; color: #0a0a0a; }
+.plain-label { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+  color: #e10600; font-weight: 600; margin-bottom: .3rem; }
+@media (prefers-reduced-motion: reduce) { .plain { transition: none; } }
+
+/* link rows: a quiet rule that turns red on hover or keyboard focus */
+.links a { text-decoration: underline; text-decoration-thickness: 2px;
+  text-decoration-color: #d4d4d0; text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease; }
+.links a:hover, .links a:focus-visible { color: #e10600; text-decoration-color: #e10600; }
+
+/* narrow screens: the strip wraps and every option stays visible.
+   A sideways scroller hid options below 620px. */
+@media (max-width: 620px) {
+  #mdMode { display: flex; flex-wrap: wrap; gap: 0.45rem; border: 0;
+    background: transparent; overflow-x: visible; max-width: 100%; }
+  #mdMode > button { border: 2px solid #0a0a0a; min-height: 44px;
+    white-space: normal; max-width: 100%; }
+  #mdMode > button:last-child { border-right: 2px solid #0a0a0a; }
+}
+
+/* the strip clips overflow, so the ring is drawn inside the button instead of outside. */
+#mdMode > button:focus-visible { outline-offset: -4px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <a class="back" href="index.html#projects">&larr; all projects</a>
+
+  <p class="eyebrow">case study // data app // Python</p>
+  <h1>Which insurance claims should a person look at first?</h1>
+  <p class="dek">I built a small tool that reads a claims file, ranks the claims worth reviewing and says why each one was
+    flagged. It runs on the insurer's own computer. <b>All claims shown here are made up.</b></p>
+
+  <p class="plain"><span class="plain-label">In plain English</span>
+    A checklist that reads every claim and puts the odd ones on top, with the reason written next to each.</p>
+
+  <div class="stats">
+    <div class="stat"><b>8</b><span>checks, each with a plain reason</span></div>
+    <div class="stat"><b>14</b><span>made-up sample claims</span></div>
+    <div class="stat"><b>9</b><span>of them flagged for review</span></div>
+    <div class="stat"><b>0</b><span>packages needed beyond Python itself</span></div>
+  </div>
+
+  <h2>Why this and not a fraud model</h2>
+  <p>I first tried to find Medicare fraud in <a href="case-study-medicare.html">public yearly provider summaries</a>.
+    They gave only weak leads, partly because they have no claim IDs or dates. An insurer holds both, so simple,
+    explainable checks become possible.</p>
+
+  <h2>What it checks</h2>
+  <div class="table-scroll" role="region" tabindex="0" aria-label="Table, scrolls sideways if it does not fit"><table>
+    <tr><th>Check</th><th>Weight</th></tr>
+    <tr><td>Loss date outside the policy period</td><td>5</td></tr>
+    <tr><td>One provider invoice number on more than one claim</td><td>5</td></tr>
+    <tr><td>Same claimant, loss date and amount twice</td><td>4</td></tr>
+    <tr><td>One bank account used by different claimants</td><td>4</td></tr>
+    <tr><td>3 or more claims by one claimant within a year</td><td>2</td></tr>
+    <tr><td>One phone number used by 3 or more claimants</td><td>2</td></tr>
+    <tr><td>Loss less than 30 days after cover began</td><td>2</td></tr>
+    <tr><td>Reported more than 60 days after the loss</td><td>1</td></tr>
+  </table></div>
+  <p>A claim's score is the sum of its weights. The top sample claim reads: invoice also used on another claim;
+    bank account shared by 3 claimants; phone number shared by 3 claimants.</p>
+
+  <h2>Choices that matter</h2>
+  <ul>
+    <li><b>Nothing leaves the computer</b>, because claim files hold personal data.</li>
+    <li><b>A bad row stops the run</b> with its line number, so no claim is skipped silently.</li>
+    <li><b>Output is made safe</b> for spreadsheets and browsers, since the input text is not trusted.</li>
+  </ul>
+
+  <div class="callout"><b>What this does not show:</b> it has never run on real claims. The sample claims were written to
+    trigger the checks, and the thresholds and weights are my starting guesses. A flag is a reason to look, never proof
+    of fraud.</div>
+
+  <div class="links">
+    <a href="https://github.com/Jrudani21/claim-triage">code, sample claims and tests on GitHub &rarr;</a>
+    <a href="case-study-medicare.html">the public-data attempt that came first &rarr;</a>
+  </div>
+
+  <div class="tags">
+    <span class="tag hl">Python</span><span class="tag">Fraud triage</span><span class="tag">Insurance</span>
+    <span class="tag">Testing</span>
+  </div>
+
+  <p>Questions about this? <a href="mailto:janak25rudani@icloud.com">Email me</a> or find me on <a href="https://www.linkedin.com/in/janakrudani21" target="_blank" rel="noopener">LinkedIn</a>.</p>
+
+  <div class="foot">
+    <a href="index.html#projects">&larr; all projects</a>
+    <span>Janak Rudani &middot; Winnipeg &middot; 2026</span>
+  </div>
+
+</main>
+</body>
+</html>
