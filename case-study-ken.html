@@ -6,15 +6,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Janak Rudani">
-<title>Case study: how I run a 34-bot agent fleet on one PC | Janak Rudani</title>
-<meta name="description" content="Ken is a fork of Hermes Agent I extended and operate as an unattended fleet: 34 bots, 9 cron jobs, 659 recorded executions, 203 skills, and $0.0037 of measured spend.">
+<title>Case study: making an AI assistant reliable on my PC | Janak Rudani</title>
+<meta name="description" content="Ken is my personal AI assistant, built on the open-source Hermes Agent. I made it work on Windows, fixed 9 silent wrong-result bugs and added checks on scheduled jobs.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How I run a 34-bot agent fleet on one PC">
-<meta property="og:description" content="298 commits on top of an open-source agent framework, plus the operations layer that keeps it running unattended, with the numbers taken from the thing itself.">
+<meta property="og:title" content="What I fixed to make an AI assistant reliable on my PC">
+<meta property="og:description" content="Ken is my personal AI assistant, built on the open-source Hermes Agent. I made it work on Windows, fixed 9 silent wrong-result bugs and added checks on scheduled jobs.">
 <meta property="og:url" content="https://jrudani21.github.io/case-study-ken.html">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How I run a 34-bot agent fleet on one PC">
-<meta name="twitter:description" content="298 commits on top of an open-source agent framework, plus the operations layer that keeps it running unattended.">
+<meta name="twitter:title" content="What I fixed to make an AI assistant reliable on my PC">
+<meta name="twitter:description" content="Ken is my personal AI assistant, built on the open-source Hermes Agent. I made it work on Windows, fixed 9 silent wrong-result bugs and added checks on scheduled jobs.">
 <meta name="twitter:image" content="https://jrudani21.github.io/assets/og-card.png">
 <link rel="canonical" href="https://jrudani21.github.io/case-study-ken.html">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -25,7 +25,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"How I run a 34-bot agent fleet on one PC","description":"298 commits on top of an open-source agent framework, plus the operations layer that keeps it running unattended.","url":"https://jrudani21.github.io/case-study-ken.html","image":"https://jrudani21.github.io/assets/og-card.png","author":{"@type":"Person","name":"Janak Rudani","url":"https://jrudani21.github.io/","sameAs":["https://github.com/Jrudani21","https://www.linkedin.com/in/janakrudani21"]}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"What I fixed to make an AI assistant reliable on my PC","description":"Ken is my personal AI assistant, built on the open-source Hermes Agent. I made it work on Windows, fixed 9 silent wrong-result bugs and added checks on scheduled jobs.","url":"https://jrudani21.github.io/case-study-ken.html","image":"https://jrudani21.github.io/assets/og-card.png","author":{"@type":"Person","name":"Janak Rudani","url":"https://jrudani21.github.io/","sameAs":["https://github.com/Jrudani21","https://www.linkedin.com/in/janakrudani21"]}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -155,142 +155,24 @@ figure { background: var(--c-tint); border: 0; border-top: 2px solid var(--c-ink
   <a class="back" href="index.html#projects">← all projects</a>
 
   <p class="eyebrow">case study // agent engineering // 2026</p>
-  <h1>How I run a 34-bot agent fleet on one gaming PC</h1>
-  <p class="dek">Ken is my fork of an open-source agent framework. On top of it I built the desktop app, the
-    operations layer and the skills library, then left 34 bots running unattended. Every number below is
-    read out of the thing itself: the git history, the cost ledger, the cron database. <b>Including the
-    ones that keep me honest.</b></p>
+  <h1>What I fixed to make an AI assistant reliable on my PC</h1>
+  <p class="dek">Ken is my personal AI assistant. It is built on Hermes Agent, an open-source framework by
+    Nous Research that I did not write. My work was making it run properly on my own computer.</p>
 
   <p class="plain"><span class="plain-label">In plain English</span>
-    I run 34 automated bots on one computer, on a system I built on an open-source agent framework.</p>
+    I took an existing AI assistant, got it working on Windows, and fixed places where it was wrong without saying so.</p>
 
-  <div class="stats">
-    <div class="stat"><b>298</b><span>my commits in the fork</span></div>
-    <div class="stat"><b>34</b><span>bots across 4 fleets</span></div>
-    <div class="stat"><b>659</b><span>recorded job executions</span></div>
-    <div class="stat"><b>203</b><span>skills in the library</span></div>
-  </div>
+  <h2>What I did</h2>
+  <ul>
+    <li><b>Made it work on Windows.</b></li>
+    <li><b>Fixed 9 bugs that returned wrong results silently.</b> No error, just a wrong answer.</li>
+    <li><b>Added checks to scheduled jobs</b> so a job that failed cannot report success.</li>
+    <li><b>Set up local search over my own notes</b> (retrieval-augmented generation), so it can answer from them.</li>
+  </ul>
 
-  <h2>First, what I did not do</h2>
-  <p>Ken is a <b>fork of Hermes Agent by Nous Research</b>, not a framework I wrote. The upstream repo has
-    22,536 commits from dozens of contributors; mine is <b>298</b> of them. Publishing a page that implied
-    otherwise would be a lie that a single click on the repo would expose.</p>
-  <p>What those 298 commits actually are, by how often I touched the file:</p>
-  <div class="table-scroll" role="region" tabindex="0" aria-label="Table, scrolls sideways if it does not fit"><table>
-    <tr><th>area</th><th>what I did to it</th></tr>
-    <tr><td><code>WORKLOG.md</code></td><td>20 dated entries, 446 lines, the build written down as it happened</td></tr>
-    <tr><td><code>ken_cli/</code></td><td>web server, CLI surface, banner and branding</td></tr>
-    <tr><td><code>apps/desktop/</code></td><td>desktop app work, including English + Chinese i18n and its type layer</td></tr>
-    <tr><td><code>agent/</code></td><td>the conversation loop and the auxiliary-model client</td></tr>
-  </table></div>
-  <div class="callout">
-    <b>Why lead with the caveat?</b> Anyone technical checks the repo before they believe a portfolio page.
-    Claiming authorship of a 22k-commit framework takes ten seconds to disprove; describing exactly what
-    you added to it is the part that reads as judgement.
-  </div>
-
-  <h2>The fleet</h2>
-  <p>34 bots organised into 4 fleets with a coordinator each, assigned to eight model tiers (three not yet
-    staffed), free tiers and a <b>locally hosted</b> model first, paid capacity last. The dashboard reads a
-    real ledger rather than a mock-up, which is the only reason these numbers exist.</p>
-  <div class="table-scroll" role="region" tabindex="0" aria-label="Table, scrolls sideways if it does not fit"><table>
-    <tr><th>tier</th><th>bots</th><th>what it is</th></tr>
-    <tr><td>flash</td><td>17</td><td>cheap hosted models for high-volume work</td></tr>
-    <tr><td>pro</td><td>4</td><td>stronger models, reserved for reasoning</td></tr>
-    <tr><td>local</td><td>4</td><td>qwen3:8b on my own GPU, zero marginal cost</td></tr>
-    <tr><td>groq</td><td>2</td><td>fallback provider when a tier rate-limits</td></tr>
-    <tr><td>openrouter</td><td>2</td><td>fallback provider, massive-context models</td></tr>
-    <tr><td>nvidia</td><td>0</td><td>in development, not yet staffed</td></tr>
-    <tr><td>free</td><td>0</td><td>in development, not yet staffed</td></tr>
-    <tr><td>frontier (Claude)</td><td>0</td><td>in development, not yet staffed</td></tr>
-    <tr><td>none</td><td>5</td><td>deterministic agents that need no model: health checks, probes, PII scrub</td></tr>
-  </table></div>
-  <pre><span class="c"># measured, not estimated: from the fleet cost ledger</span>
-25 recorded calls   <span class="hl">$0.003721</span> total
-20,046 prompt tokens / 5,363 completion tokens
-7 distinct models, incl. <span class="ok">qwen3:8b running locally</span></pre>
-  <p>The cost headline only means something because of the routing rule behind it: try the free and local
-    tiers first, escalate to paid providers only when a job needs more than they can give. That rule is
-    also why the ledger is small; most of the fleet's work never reaches a metered API at all.</p>
-
-  <h2>The part that makes it unattended</h2>
-  <p>A fleet that only runs when you watch it is a demo. The operations layer is what I built on top:</p>
-  <figure>
-    <svg viewBox="0 0 720 300" role="img" aria-label="Architecture: interfaces feed a gateway, which drives the agent loop over router, tools, skills and cron, with a watch layer and ledger alongside">
-      <defs>
-        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-          <path d="M0,0 L9,4.5 L0,9 z" fill="#565664"/>
-        </marker>
-      </defs>
-      <g font-family="Space Grotesk, sans-serif" font-size="14" fill="#9a9aa8">
-        <!-- interfaces -->
-        <rect x="14" y="26" width="150" height="46" rx="10" fill="#100f16" stroke="rgba(255,255,255,0.12)"/>
-        <text x="89" y="46" text-anchor="middle" fill="#f2f2f5">desktop app</text>
-        <text x="89" y="62" text-anchor="middle" font-size="12" fill="#565664">forked UI + i18n</text>
-
-        <rect x="14" y="90" width="150" height="46" rx="10" fill="#100f16" stroke="rgba(255,255,255,0.12)"/>
-        <text x="89" y="110" text-anchor="middle" fill="#f2f2f5">Telegram gateway</text>
-        <text x="89" y="126" text-anchor="middle" font-size="12" fill="#565664">chat control</text>
-
-        <rect x="14" y="154" width="150" height="46" rx="10" fill="#100f16" stroke="rgba(255,255,255,0.12)"/>
-        <text x="89" y="174" text-anchor="middle" fill="#f2f2f5">phone (Tailscale)</text>
-        <text x="89" y="190" text-anchor="middle" font-size="12" fill="#565664">remote terminal</text>
-
-        <!-- gateway -->
-        <rect x="212" y="80" width="150" height="66" rx="10" fill="#100f16" stroke="rgba(255,49,49,0.45)"/>
-        <text x="287" y="106" text-anchor="middle" fill="#ff3131">gateway</text>
-        <text x="287" y="124" text-anchor="middle" font-size="12" fill="#565664">routes every input</text>
-
-        <!-- loop -->
-        <rect x="410" y="26" width="150" height="120" rx="10" fill="#100f16" stroke="rgba(89,217,255,0.4)"/>
-        <text x="485" y="48" text-anchor="middle" fill="#59d9ff">agent loop</text>
-        <text x="485" y="70" text-anchor="middle" font-size="12">router: free → local → paid</text>
-        <text x="485" y="90" text-anchor="middle" font-size="12">tools + skills (203)</text>
-        <text x="485" y="110" text-anchor="middle" font-size="12">brain RAG over notes</text>
-        <text x="485" y="130" text-anchor="middle" font-size="12">delivery gate</text>
-
-        <!-- watch layer -->
-        <rect x="410" y="166" width="150" height="56" rx="10" fill="#100f16" stroke="rgba(245,197,24,0.4)"/>
-        <text x="485" y="188" text-anchor="middle" fill="#f5c518">cron + watchdogs</text>
-        <text x="485" y="206" text-anchor="middle" font-size="12">9 jobs · silent on success</text>
-
-        <!-- ledger -->
-        <rect x="606" y="80" width="100" height="66" rx="10" fill="#100f16" stroke="rgba(255,255,255,0.12)"/>
-        <text x="656" y="106" text-anchor="middle" fill="#f2f2f5">ledger</text>
-        <text x="656" y="124" text-anchor="middle" font-size="12" fill="#565664">cost per call</text>
-
-        <!-- edges -->
-        <g stroke="#565664" fill="none" marker-end="url(#ar)">
-          <path d="M164,49 H196 V100 H208"/><path d="M164,113 H208"/><path d="M164,177 H196 V126 H208"/>
-          <path d="M362,113 H386 V86 H406"/><path d="M560,90 H580 V100 H602"/>
-          <path d="M485,146 V162"/><path d="M410,194 H386 V130"/>
-        </g>
-      </g>
-    </svg>
-    <figcaption>three interfaces in, one agent loop, a watch layer beside it, and a ledger recording what it cost</figcaption>
-  </figure>
-  <ol>
-    <li><b>9 scheduled jobs</b> (8 enabled) with <b>659 recorded executions</b> in a SQLite history I can query when something looks wrong.</li>
-    <li><b>Watchdogs that stay silent when healthy</b>: a job that pings on success trains you to ignore it. Mine only speak when a check fails.</li>
-    <li><b>Independent verification</b>: the delivery gate that refuses a bad output before it reaches a customer, written up separately on this site.</li>
-    <li><b>One source of truth per tool</b>: two pipelines used to carry their own drifting copy of that gate; now both call the published one.</li>
-  </ol>
-
-  <h2>Skills as procedural memory</h2>
-  <p>The part I underestimated: <b>203 SKILL.md files across 32 categories</b>, plus 2 plugins. Each one is
-    a task I got wrong once and wrote down, so the next run starts from the fix. That library is also why
-    sessions behave consistently: the agent loads the relevant skill before touching a task instead of
-    rediscovering the sharp edges.</p>
-
-  <h2>What this adds up to</h2>
-  <p>Not "I wrote an agent framework." It is: I forked one, shipped 298 commits of real changes into it,
-    built and ran an operations layer that survives unattended, and instrumented it well enough to quote
-    its own spend to six decimal places. The interesting engineering isn't the chatbot; it's everything
-    around it that makes the chatbot something you can leave running while you sleep.</p>
-  <div class="callout">
-    <b>Read it, then check it.</b> The fleet monitor shows the live dashboard, the docs site shows the
-    system, and the fork is public; the commit count and file history are one click away.
-  </div>
+  <h2>What I learned</h2>
+  <p>A program that crashes gets fixed quickly. One that reports success while being wrong can go unnoticed
+    for a long time, so I check the result itself instead of trusting the status message.</p>
 
   <div class="links">
     <a href="case-study-escalation.html">a benchmark that tests its routing rule &rarr;</a>
@@ -299,8 +181,7 @@ figure { background: var(--c-tint); border: 0; border-top: 2px solid var(--c-ink
   </div>
 
   <div class="tags">
-    <span class="tag hl">Python</span><span class="tag">Agent engineering</span><span class="tag">Cron / scheduling</span>
-    <span class="tag">Local LLMs</span><span class="tag">Cost engineering</span><span class="tag">Fork maintenance</span>
+    <span class="tag hl">Python</span><span class="tag">RAG</span><span class="tag">MCP</span><span class="tag">Windows</span><span class="tag">Open source fork</span>
   </div>
 
   <p>Questions about this? <a href="mailto:janak25rudani@gmail.com">Email me</a> or find me on <a href="https://www.linkedin.com/in/janakrudani21" target="_blank" rel="noopener">LinkedIn</a>.</p>
