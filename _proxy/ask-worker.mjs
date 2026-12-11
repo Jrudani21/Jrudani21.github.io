@@ -17,7 +17,7 @@
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const LIMITS = { ask: { min: 3, max: 400 }, jobfit: { min: 20, max: 4000 } };
 const EXCERPT_CHARS = 9000;
-const CONTACT_EMAIL = 'janak25rudani@icloud.com';
+const CONTACT_EMAIL = 'janak25rudani@gmail.com';
 const SITE_LINKS = ['https://jrudani21.github.io/', 'https://github.com/Jrudani21/'];
 
 // Two short sentences, no blame, one next step (VectorLab "errors" rules).
